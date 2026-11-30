@@ -1,0 +1,25 @@
+{
+  "name": "save-my-token",
+  "version": "1.0.0",
+  "description": "Zero-dependency quota & token conservation guardrails for weekly-limited IDEs (Antigravity, Cursor, Claude Code, Codex).",
+  "bin": {
+    "save-my-token": "./bin/cli.js"
+  },
+  "files": [
+    "bin/",
+    "templates/",
+    "README.md"
+  ],
+  "keywords": [
+    "ai-coding",
+    "token-optimization",
+    "cursorrules",
+    "agents-md",
+    "claude-code",
+    "antigravity"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}
