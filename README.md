@@ -24,6 +24,10 @@ Run inside your project root:
 | **Task 1:** Add new UI export feature | *Pending Dec 3 run* | *Pending Dec 3 run* | *TBD* |
 | **Task 2:** Fix TypeScript build failure | *Pending Dec 3 run* | *Pending Dec 3 run* | *TBD* |
 
+## Disclaimer
+
+Token savings and execution outcomes depend on how you use your LLM and IDE—including prompt scoping, file `@`-referencing, session resets, selected model instruction adherence, and IDE prompt-caching behavior. `save-my-token` provides workflow guardrails to reduce unnecessary consumption, not a guarantee of specific quota reductions, and intentionally trades automated test loops for manual verification.
+
 ## License
 
 MIT
