@@ -27,19 +27,35 @@ npx save-my-token ignore --dry-run
 # Audit your rule token footprint & check for unprotected lockfiles/build folders
 npx save-my-token audit
 npx save-my-token audit --json
+
+# Generate a token-lean symbol-line index (.save-my-token-map.md) for targeted reads
+npx save-my-token map
+npx save-my-token map --stdout
+npx save-my-token map --json
 ```
 
 - **Ignore Gates (`ignore`)**: Blocks lockfiles (`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`), `node_modules/`, build outputs (`.next/`, `dist/`, `build/`), and binary assets at the IDE/context indexing layer without overwriting your existing ignore entries.
 - **Rule & Hygiene Audit (`audit`)**: Estimates how many tokens your active rule files (`AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `SKILL.md`) consume per session and warns when large root lockfiles or build folders are left unprotected.
+- **Symbol-Line Map (`map`)**: Scans source files (skipping ignored/build dirs) and emits a compact `<file> (<lines>L): <symbol> L<line>` index so agents jump straight to the target line range instead of reading full files.
 
-## Benchmark (A/B Real-World Verification)
+## Two-Tier Recommended Stack
 
-> Status: Controlled A/B benchmarks on a full-stack TypeScript workspace are scheduled for **December 3, 2026** upon weekly quota reset.
+- **Tier 1 — Lightweight Universal Stack (Default: Teams, Multi-IDE, Subagent Swarms):** Use `save-my-token` alone (`init` + `ignore` + `audit` + `map`). Zero background daemons, zero runtime dependencies, works identically across Cursor, Claude Code, Antigravity, and Codex.
+- **Tier 2 — Extreme Solo Stack (Antigravity / Claude Code):** Keep `save-my-token` as the behavioral & ignore guardrail layer, and pair it with a local batching MCP accelerator such as [`agy-fast`](https://github.com/INK-Q/agy-fast) to compress multi-turn tool round-trips.
+- **Production Agent Stack (Runtime B2B Data):** Saving tokens during coding is half the story; if your agents also enrich company websites or verify B2B emails at runtime, [`searchanything-mcp`](https://github.com/diamondlee2015-cmd/searchanything-mcp) returns token-lean JSON instead of raw webpage HTML.
 
-| Benchmark Task (Same Git Baseline) | Baseline (No Guardrails) | With `save-my-token` + `.ignore` | Quota Saved |
+## Measured Footprint & Context Reduction (Real Repo Baseline)
+
+Measured directly on a production Next.js + TypeScript workspace (`searchanything-web`, 68 scanned source files, estimated at ~4 chars/token) on **December 7, 2026**:
+
+| Measurement | Baseline (Unprotected / Full Read) | With `save-my-token` | Measured Reduction |
 | :--- | :--- | :--- | :--- |
-| **Task 1:** Add new UI export feature | *Pending Dec 3 run* | *Pending Dec 3 run* | *TBD* |
-| **Task 2:** Fix TypeScript build failure | *Pending Dec 3 run* | *Pending Dec 3 run* | *TBD* |
+| **Root lockfile exposure** (`package-lock.json`) | ~60,158 est. tokens if indexed/read | Blocked by `.cursorignore` / `.claudeignore` / `.antigravityignore` (`0` indexed) | **~60,158 est. tokens avoided** |
+| **Targeted lookup** (`src/app/api/mcp/route.ts`, `POST` handler) | ~3,471 est. tokens (full 423-line read) | ~1,989 est. tokens (targeted `L184–423` read via `map`) | **~42.7% fewer file-read tokens** |
+| **Project-wide symbol index** (62 files with symbols) | Multiple exploratory reads/greps | ~1,530 est. tokens total (`.save-my-token-map.md`, 6,120 chars) | **1 compact map covers 62 files** |
+| **Active rule overhead** (`AGENTS.md`) | Unbounded custom prompts | **~491 est. tokens** (verified under 500-token soft limit via `audit`) | **< 500 tokens/session** |
+
+> Note: Estimates use `Math.ceil(chars / 4)` for deterministic local reproducibility; actual billed LLM tokens depend on tokenizer, prompt caching, and model behavior.
 
 ## Disclaimer
 

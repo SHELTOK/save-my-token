@@ -1,6 +1,6 @@
 {
   "name": "save-my-token",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Zero-dependency quota & token conservation guardrails for weekly-limited IDEs (Antigravity, Cursor, Claude Code, Codex).",
   "bin": {
     "save-my-token": "bin/cli.js"

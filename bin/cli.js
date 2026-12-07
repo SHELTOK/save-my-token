@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const args = process.argv.slice(2);
 const command = args[0];
 
@@ -63,6 +63,10 @@ Usage:
 
   npx save-my-token audit           Check rule token budget & ignore gate coverage
   npx save-my-token audit --json    Output audit report as JSON
+
+  npx save-my-token map             Generate lightweight symbol-line index (.save-my-token-map.md)
+  npx save-my-token map --stdout    Print symbol-line index without writing a file
+  npx save-my-token map --json      Output symbol-line index as JSON
 `);
 }
 
@@ -348,6 +352,175 @@ function runAudit() {
   }
 }
 
+const MAP_SKIP_DIRS = new Set([
+  'node_modules',
+  '.git',
+  '.next',
+  'dist',
+  'build',
+  'out',
+  '.turbo',
+  '.vercel',
+  '.cache',
+  'coverage',
+  'venv',
+  '.venv',
+  '__pycache__',
+  'tmp',
+  'temp',
+  '.agents',
+]);
+
+const MAP_SOURCE_EXTS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.py']);
+
+function getArgValue(flag, fallback) {
+  const idx = args.indexOf(flag);
+  if (idx !== -1 && args[idx + 1] && !args[idx + 1].startsWith('--')) {
+    return args[idx + 1];
+  }
+  return fallback;
+}
+
+function collectSourceFiles(dir, maxFiles, outFiles = []) {
+  if (outFiles.length >= maxFiles) return outFiles;
+  let entries;
+  try {
+    entries = fs.readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return outFiles;
+  }
+
+  entries.sort((a, b) => a.name.localeCompare(b.name));
+
+  for (const entry of entries) {
+    if (outFiles.length >= maxFiles) break;
+    if (entry.isDirectory()) {
+      if (MAP_SKIP_DIRS.has(entry.name) || entry.name.startsWith('.')) continue;
+      collectSourceFiles(path.join(dir, entry.name), maxFiles, outFiles);
+      continue;
+    }
+    if (entry.isFile()) {
+      const ext = path.extname(entry.name).toLowerCase();
+      if (MAP_SOURCE_EXTS.has(ext)) {
+        outFiles.push(path.join(dir, entry.name));
+      }
+    }
+  }
+  return outFiles;
+}
+
+function extractSymbols(filePath) {
+  const ext = path.extname(filePath).toLowerCase();
+  const content = fs.readFileSync(filePath, 'utf8');
+  const lines = content.split(/\r?\n/);
+  const symbols = [];
+  const seen = new Set();
+
+  const addSymbol = (name, lineNum) => {
+    if (!name || seen.has(`${name}:${lineNum}`)) return;
+    seen.add(`${name}:${lineNum}`);
+    symbols.push({ name, line: lineNum });
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const lineNum = i + 1;
+
+    if (ext === '.py') {
+      const pyMatch = line.match(/^(?:async\s+)?(?:def|class)\s+([A-Za-z_][A-Za-z0-9_]*)/);
+      if (pyMatch) addSymbol(pyMatch[1], lineNum);
+      continue;
+    }
+
+    const fnOrClass = line.match(
+      /^(?:export\s+(?:default\s+)?)?(?:async\s+)?(?:function\*?\s+|class\s+)([A-Za-z_$][A-Za-z0-9_$]*)/
+    );
+    if (fnOrClass) {
+      addSymbol(fnOrClass[1], lineNum);
+      continue;
+    }
+
+    const tsType = line.match(
+      /^(?:export\s+)?(?:interface|type|enum)\s+([A-Za-z_$][A-Za-z0-9_$]*)/
+    );
+    if (tsType) {
+      addSymbol(tsType[1], lineNum);
+      continue;
+    }
+
+    const exportedVar = line.match(
+      /^export\s+(?:const|let|var)\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=/
+    );
+    if (exportedVar) {
+      addSymbol(exportedVar[1], lineNum);
+    }
+  }
+
+  return { lineCount: lines.length, symbols };
+}
+
+function runMap() {
+  const asJson = args.includes('--json');
+  const toStdout = args.includes('--stdout');
+  const outRel = getArgValue('--out', '.save-my-token-map.md');
+  const maxFiles = Math.max(1, parseInt(getArgValue('--max-files', '150'), 10) || 150);
+
+  const files = collectSourceFiles(targetRoot, maxFiles);
+  const entries = [];
+
+  for (const absPath of files) {
+    const relPath = path.relative(targetRoot, absPath).replace(/\\/g, '/');
+    const { lineCount, symbols } = extractSymbols(absPath);
+    if (symbols.length === 0) continue;
+    entries.push({
+      file: relPath,
+      lines: lineCount,
+      symbols: symbols.slice(0, 14),
+    });
+  }
+
+  if (asJson) {
+    console.log(
+      JSON.stringify(
+        {
+          version: VERSION,
+          scannedFiles: files.length,
+          indexedFiles: entries.length,
+          entries,
+        },
+        null,
+        2
+      )
+    );
+    return;
+  }
+
+  const mdLines = [
+    `# Symbol Map (save-my-token v${VERSION})`,
+    '',
+    `> Scanned ${files.length} source file(s); ${entries.length} file(s) with symbols. Read targeted line ranges instead of full files.`,
+    '',
+  ];
+
+  for (const entry of entries) {
+    const symList = entry.symbols.map((s) => `\`${s.name}\` L${s.line}`).join(', ');
+    mdLines.push(`- \`${entry.file}\` (${entry.lines}L): ${symList}`);
+  }
+  mdLines.push('');
+
+  const output = mdLines.join('\n');
+  if (toStdout) {
+    console.log(output);
+    return;
+  }
+
+  const outPath = path.join(targetRoot, outRel);
+  fs.writeFileSync(outPath, output, 'utf8');
+  console.log(
+    `\n[save-my-token v${VERSION}] Generated ${outRel} (${entries.length} files indexed, ~${estimateTokens(output)} est. tokens).\n`
+  );
+}
+
 if (!command || command === '--help' || command === '-h') {
   printHelp();
   process.exit(0);
@@ -364,6 +537,8 @@ if (command === 'init') {
   runIgnore();
 } else if (command === 'audit') {
   runAudit();
+} else if (command === 'map') {
+  runMap();
 } else {
   console.error(`Unknown command: "${command}". Run "npx save-my-token --help" for usage.`);
   process.exit(1);
