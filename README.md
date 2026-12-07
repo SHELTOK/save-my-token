@@ -10,10 +10,27 @@ Most AI coding rule sets focus on *writing better code*. Almost none stop your a
 
 Run inside your project root:
 
-    npx save-my-token init          # Install all rules + ignore files + TASK.md
-    npx save-my-token init --agy    # Antigravity IDE / Gemini (.agents/skills + .antigravityignore)
-    npx save-my-token init --cursor # Cursor (.cursorrules + .cursorignore)
-    npx save-my-token init --claude # Claude Code (CLAUDE.md)
+```bash
+npx save-my-token init          # Install all rules + ignore gates + TASK.md
+npx save-my-token init --agy    # Antigravity IDE / Gemini (.agents/skills + .antigravityignore)
+npx save-my-token init --cursor # Cursor (.cursorrules + .cursorignore)
+npx save-my-token init --claude # Claude Code (CLAUDE.md + .claudeignore)
+```
+
+### Hard Ignore Gates & Token Hygiene Audit (v1.1.0)
+
+```bash
+# Safely create or merge missing ignore patterns into .antigravityignore, .cursorignore, .claudeignore
+npx save-my-token ignore
+npx save-my-token ignore --dry-run
+
+# Audit your rule token footprint & check for unprotected lockfiles/build folders
+npx save-my-token audit
+npx save-my-token audit --json
+```
+
+- **Ignore Gates (`ignore`)**: Blocks lockfiles (`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`), `node_modules/`, build outputs (`.next/`, `dist/`, `build/`), and binary assets at the IDE/context indexing layer without overwriting your existing ignore entries.
+- **Rule & Hygiene Audit (`audit`)**: Estimates how many tokens your active rule files (`AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `SKILL.md`) consume per session and warns when large root lockfiles or build folders are left unprotected.
 
 ## Benchmark (A/B Real-World Verification)
 
