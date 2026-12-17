@@ -1,6 +1,6 @@
 ---
 name: save-my-token
-description: Enforce strict token and quota conservation rules during coding, debugging, and workspace tasks in Antigravity IDE or Gemini. Use whenever generating code, editing workspace files, scaffolding projects, or when the user mentions saving tokens, preventing quota exhaustion, or optimizing IDE agent execution.
+description: Enforce strict token and quota conservation rules during coding, debugging, and workspace tasks across AI IDEs (Antigravity, Cursor, Claude Code). Use whenever generating code, editing workspace files, scaffolding projects, or when the user mentions saving tokens, preventing quota exhaustion, or optimizing IDE agent execution.
 ---
 # Save My Token
 
@@ -11,6 +11,7 @@ Enforce strict token and quota conservation rules for budget-sensitive and weekl
 1. **Task-Boundary & Cache-Aware Sessions**
    - Execute one distinct feature, module, or bug fix per session.
    - Do not reset mid-task on rigid turn counts (preserve Prompt Caching hits); reset immediately upon milestone completion or when context exceeds ~30K tokens.
+   - Default to single-agent linear execution; never spawn parallel sub-agents or Orchestrator unless explicitly instructed or handling >=3 independent tasks.
 
 2. **Lean Context & Global Rules Cap (300-500 Tokens)**
    - Keep global `AGENTS.md` / rule files strictly under 300-500 tokens; isolate module-specific gotchas into sub-files loaded on demand.
