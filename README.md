@@ -74,6 +74,22 @@ Measured directly on a production Next.js + TypeScript workspace (`searchanythin
 
 > Note: Estimates use `Math.ceil(chars / 4)` for deterministic local reproducibility of context-read payloads. Live end-to-end billed LLM tokens and multi-turn Pass@1 outcomes additionally depend on tokenizer, IDE prompt-caching placement (keep static `AGENTS.md` at the prefix head; inject dynamic `map`/`skeleton`/`TASK.md` via `@` at the tail), and model behavior.
 
+## Related Open-Source Tools & Production Services
+
+`save-my-token` stops token waste during **coding**. When your AI agents move into **production**, pair it with these companion guardrails:
+
+### 1. [`searchanything-mcp`](https://github.com/diamondlee2015-cmd/searchanything-mcp) — Token-Lean B2B Lead Enrichment & Pre-Flight Verification
+- **Why use it:** Instead of feeding bloated raw webpage HTML into your agent or burning outreach credits on dead inboxes, it returns stripped, token-lean JSON, runs fast DoH MX/SPF/DMARC checks, and blocks high-risk/disposable targets (`legal@`, `dpo@`, `abuse@`) before an email is ever sent.
+- **Quick start:** Connect directly via Remote MCP (`https://searchanything-web.vercel.app/api/mcp`) or run `npx -y searchanything-mcp` (50 free verified domains at [searchanything-web.vercel.app/login](https://searchanything-web.vercel.app/login)).
+
+### 2. [`nesthing-legal-guard`](https://github.com/nesthing-ai/nesthing-legal-guard) — Zero-Dependency Local PII Redaction & HITL Audit Gate
+- **Why use it:** Keeps sensitive client identifiers (`NRIC`, `MyKad`, `UEN`, bank cards) inside your own trust boundary *before* any payload leaves for an external LLM (`0.880 ms` P99 latency, zero npm runtime dependencies), and generates tamper-evident SHA-256 audit receipts with fail-closed human approval gates.
+- **Quick start:** `git clone https://github.com/nesthing-ai/nesthing-legal-guard.git && cd nesthing-legal-guard && node src/server/http-adapter.ts` (`Node >= 22.18.0`, no `npm install` needed).
+
+### 3. Production Workflow Audits & Managed Governance
+- **SME AI Operations & FinOps ([ChainOps](https://chainops-ultralight.vercel.app/safe-agents/)):** Need deterministic n8n/MCP routing, 2-retry budget circuit breakers, and 1-click human sign-off wired into your live ERP, CRM, or invoice workflows?
+- **SG/MY Legal AI Compliance ([Nesthing](https://nesthing.com)):** Need turnkey local PII redaction, PDPA/eSPA workflow controls, and verifiable audit trails for boutique and mid-sized law firms?
+
 ## Disclaimer
 
 Token savings and execution outcomes depend on how you use your LLM and IDE—including prompt scoping, file `@`-referencing, session resets, selected model instruction adherence, and IDE prompt-caching behavior. `save-my-token` provides workflow guardrails to reduce unnecessary consumption, not a guarantee of specific quota reductions, and intentionally trades automated test loops for manual verification.
