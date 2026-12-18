@@ -16,9 +16,9 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/diamondlee2015-cmd/save-my-token.git"
+    "url": "git+https://github.com/SHELTOK/save-my-token.git"
   },
-  "homepage": "https://github.com/diamondlee2015-cmd/save-my-token#readme",
+  "homepage": "https://github.com/SHELTOK/save-my-token#readme",
   "keywords": [
     "ai-coding",
     "token-optimization",
