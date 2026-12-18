@@ -48,7 +48,7 @@ npx save-my-token map src/lib/legal-guard/index.ts --skeleton --stdout
 
 - **Tier 1 — Lightweight Universal Stack (Default: Teams, Multi-IDE, Subagent Swarms):** Use `save-my-token` alone (`init` + `ignore` + `audit` + `map`). Zero background daemons, zero runtime dependencies, works identically across Cursor, Claude Code, Antigravity, and Codex.
 - **Tier 2 — Extreme Solo Stack (Antigravity / Claude Code):** Keep `save-my-token` as the behavioral & ignore guardrail layer, and pair it with a local batching MCP accelerator such as [`agy-fast`](https://github.com/INK-Q/agy-fast) to compress multi-turn tool round-trips.
-- **Production Agent Stack (Runtime B2B Data):** Saving tokens during coding is half the story; if your agents also enrich company websites or verify B2B emails at runtime, [`searchanything-mcp`](https://github.com/diamondlee2015-cmd/searchanything-mcp) returns token-lean JSON instead of raw webpage HTML.
+- **Production Agent Stack (Runtime B2B Data):** Saving tokens during coding is half the story; if your agents also enrich company websites or verify B2B emails at runtime, [`searchanything-mcp`](https://github.com/SHELTOK/searchanything-mcp) returns token-lean JSON instead of raw webpage HTML.
 - **Production Agent Stack (Runtime Compliance Guardrail):** Keep coding-time cost guardrails (`save-my-token`) separate from runtime PII protection—for self-hosted n8n or AI agents handling Singapore/Malaysia identifiers (`NRIC`, `MyKad`, `UEN`), pair with [`nesthing-legal-guard`](https://github.com/nesthing-ai/nesthing-legal-guard) as a local HTTP/MCP guardrail to mask sensitive fields before LLM calls and rehydrate replies locally.
 
 ## Measured Footprint & Context Reduction (Real Repo Baseline)
@@ -78,7 +78,7 @@ Measured directly on a production Next.js + TypeScript workspace (`searchanythin
 
 `save-my-token` stops token waste during **coding**. When your AI agents move into **production**, pair it with these companion guardrails:
 
-### 1. [`searchanything-mcp`](https://github.com/diamondlee2015-cmd/searchanything-mcp) — Token-Lean B2B Lead Enrichment & Pre-Flight Verification
+### 1. [`searchanything-mcp`](https://github.com/SHELTOK/searchanything-mcp) — Token-Lean B2B Lead Enrichment & Pre-Flight Verification
 - **Why use it:** Instead of feeding bloated raw webpage HTML into your agent or burning outreach credits on dead inboxes, it returns stripped, token-lean JSON, runs fast DoH MX/SPF/DMARC checks, and blocks high-risk/disposable targets (`legal@`, `dpo@`, `abuse@`) before an email is ever sent.
 - **Quick start:** Connect directly via Remote MCP (`https://searchanything-web.vercel.app/api/mcp`) or run `npx -y searchanything-mcp` (50 free verified domains at [searchanything-web.vercel.app/login](https://searchanything-web.vercel.app/login)).
 
