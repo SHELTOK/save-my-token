@@ -10,16 +10,16 @@ Enforce strict token and quota conservation rules for budget-sensitive and weekl
 
 2. **Lean Context & Global Rules Cap (300-500 Tokens)**
    - Keep global rule files strictly under 300-500 tokens; isolate module-specific gotchas into sub-files loaded on demand.
-   - Read and modify strictly files referenced via `@` or named in the prompt. Never run blind workspace `grep` scans or read lockfiles, `node_modules`, or build outputs (`dist`, `.next`).
+   - Prefer `@`-referenced or named files, plus minimal targeted reads (direct deps, types, tests) needed for the task. Never run blind `grep` scans or read `node_modules`, build outputs (`dist`, `.next`), or unrelated lockfiles (inspect a named lockfile only when required).
 
-3. **Static Checks First & Manual Test Execution**
-   - Run lightweight static checks (`tsc`, `eslint`, linters) before heavy runtime tests to catch syntax/type errors at zero token cost.
-   - Never run automated red-green test loops or dev servers; instruct the user to run tests locally and paste only the 5-10 core error lines. Cap fix retries at 2 attempts before stopping for confirmation.
+3. **Static Checks First & Targeted Test Execution**
+   - Run lightweight static checks (`tsc`, `eslint`, linters) before runtime tests to catch syntax/type errors at zero token cost.
+   - Avoid unrequested full-suite loops or dev servers. Run targeted tests when requested or needed to verify edits; otherwise print the command. Cap retries at 2.
 
 4. **Anchor-Based Search/Replace & Minimal Output**
    - Output concise Search-and-Replace blocks with 2-3 lines of exact surrounding anchor code instead of line-numbered unified diffs (prevents line-count mismatch retries) or full files.
    - Eliminate greetings, filler, and post-task summaries.
 
-5. **Low Reasoning Depth & Cross-Tool Offloading Threshold**
+5. **Low Reasoning Depth & Optional Offloading**
    - Default to `Low` thinking effort for routine CRUD and UI edits; escalate to `Medium` only for complex multi-file debugging. Keep total context well below 200K tokens.
-   - Offload architecture design or >100-line batch refactoring to external chat/cheap APIs; keep quick (<10 min) edits inside one IDE session to avoid context-switching friction.
+   - Optionally suggest offloading architecture design or >100-line batch refactoring to external chat/cheap APIs (with user approval), while completing work in-IDE when preferred.
