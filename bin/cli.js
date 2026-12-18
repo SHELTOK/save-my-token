@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { createRequire } = require('module');
 
-const VERSION = '1.3.0';
+const VERSION = '1.3.1';
 const args = process.argv.slice(2);
 const command = args[0];
 
