@@ -11,6 +11,10 @@
   "files": [
     "bin/",
     "templates/",
+    "assets/",
+    "skills/",
+    "rules/",
+    "plugin.json",
     "README.md",
     "LICENSE"
   ],

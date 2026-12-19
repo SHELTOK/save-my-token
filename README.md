@@ -53,6 +53,8 @@ npx save-my-token map src/lib/legal-guard/index.ts --skeleton --stdout
 
 ## Measured Footprint & Context Reduction (Real Repo Baseline)
 
+![Measured Context-Read Reduction](./assets/context-reduction.svg)
+
 Measured directly on a production Next.js + TypeScript workspace (`searchanything-web`, 68 scanned source files, estimated at ~4 chars/token) on **December 18, 2026** (`v1.3.0`):
 
 ### 1) Index Overhead & Latency (Why Scoped `--skeleton` Matters)
@@ -89,6 +91,56 @@ Measured directly on a production Next.js + TypeScript workspace (`searchanythin
 ### 3. Production Workflow Audits & Managed Governance
 - **SME AI Operations & FinOps ([ChainOps](https://chainops-ultralight.vercel.app/safe-agents/)):** Need deterministic n8n/MCP routing, 2-retry budget circuit breakers, and 1-click human sign-off wired into your live ERP, CRM, or invoice workflows?
 - **SG/MY Legal AI Compliance ([Nesthing](https://nesthing.com)):** Need turnkey local PII redaction, PDPA/eSPA workflow controls, and verifiable audit trails for boutique and mid-sized law firms?
+
+## Native Antigravity Plugin, Codex, Claude & Gemini Templates
+
+### Install as a Native Antigravity Plugin
+This repository ships with a native Antigravity plugin bundle (`plugin.json`, `skills/save-my-token/SKILL.md`, `rules/AGENTS.md`, `assets/logo.svg`). Clone it into your global Antigravity plugins folder to toggle it on/off in **Settings → Customizations**:
+
+```bash
+git clone https://github.com/SHELTOK/save-my-token.git ~/.gemini/config/plugins/save-my-token
+```
+
+### Codex CLI & Claude Code (1-Command Setup)
+```bash
+# OpenAI Codex CLI (installs AGENTS.md + TASK.md, ~498 est. tokens)
+npx save-my-token init --codex
+
+# Claude Code (installs CLAUDE.md + .claudeignore, ~498 est. tokens)
+npx save-my-token init --claude
+```
+
+### Web Chat Templates (Gemini Gem / Claude Projects / ChatGPT Custom Instructions)
+Using [gemini.google.com](https://gemini.google.com) or [claude.ai](https://claude.ai) without an IDE? Paste the ~498-token rule set below into a **Gemini Gem**, **Gemini Saved Info**, or **Claude Project Instructions**:
+
+<details>
+<summary>Click to expand & copy the "Save My Token" Web Template (~498 tokens — works for Gemini Gem, Claude Projects & ChatGPT)</summary>
+
+```markdown
+# Save My Token - Quota & Context Guardrails
+
+Enforce strict token and quota conservation rules for budget-sensitive workflows without sacrificing code reliability.
+
+1. Task-Boundary & Cache-Aware Sessions
+- Execute one distinct feature, module, or bug fix per session.
+- Do not reset mid-task on rigid turn counts; summarize state in under 150 words at milestone completion.
+
+2. Lean Context & Targeted Reads
+- Work strictly on files or code snippets provided by the user, plus minimal targeted checks (types, direct dependencies, tests) needed for the task. Never ask for lockfiles, node_modules, or build outputs unless explicitly required.
+
+3. Static Checks First & Targeted Verification
+- Prefer lightweight static checks (tsc, eslint, linters) before full test suites. Cap fix retries at 2 attempts before pausing to confirm assumptions.
+
+4. Anchor-Based Search/Replace & Minimal Output
+- Output concise Search-and-Replace blocks with 2-3 lines of exact surrounding anchor code instead of rewriting full files.
+- Eliminate greetings, filler, and post-task summaries.
+
+5. Calibrated Depth & Honesty
+- Default to concise reasoning for routine CRUD/UI edits; escalate only for complex multi-file debugging.
+- If a required type definition or dependency is missing from context, ask for that specific snippet before writing code—never guess signatures.
+```
+
+</details>
 
 ## Disclaimer
 

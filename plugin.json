@@ -1,0 +1,18 @@
+{
+  "name": "save-my-token",
+  "displayName": "Save My Token",
+  "description": "Zero-dependency quota & context conservation guardrails for AI coding IDEs: hard ignore gates, scoped host-TS AST skeletons, explicit truncation warnings, and stale line-number audits.",
+  "version": "1.3.1",
+  "author": {
+    "name": "SHELTOK",
+    "url": "https://github.com/SHELTOK"
+  },
+  "homepage": "https://github.com/SHELTOK/save-my-token",
+  "repository": "https://github.com/SHELTOK/save-my-token",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Run npx save-my-token audit to check rule budgets, ignore gates, and stale map line numbers",
+    "Generate a scoped AST skeleton for the module I am editing with npx save-my-token map src/ --skeleton",
+    "Update TASK.md in under 150 words so I can safely reset this session"
+  ]
+}
