@@ -56,6 +56,7 @@ Usage:
   npx save-my-token init --agy      Install Antigravity / Gemini files only
   npx save-my-token init --cursor   Install Cursor files + .cursorignore
   npx save-my-token init --claude   Install Claude Code files + .claudeignore
+  npx save-my-token init --codex    Install Codex CLI files (AGENTS.md + TASK.md)
   npx save-my-token init --force    Overwrite existing rule/ignore files
 
   npx save-my-token ignore          Create or merge missing ignore patterns into
@@ -110,7 +111,8 @@ function runInit() {
   const onlyAgy = args.includes('--agy');
   const onlyCursor = args.includes('--cursor');
   const onlyClaude = args.includes('--claude');
-  const installAll = !onlyAgy && !onlyCursor && !onlyClaude;
+  const onlyCodex = args.includes('--codex');
+  const installAll = !onlyAgy && !onlyCursor && !onlyClaude && !onlyCodex;
 
   const fileMap = [];
 
@@ -135,7 +137,7 @@ function runInit() {
     );
   }
 
-  if (installAll) {
+  if (installAll || onlyCodex) {
     fileMap.push(
       { src: 'AGENTS.md', dest: 'AGENTS.md' },
       { src: 'TASK.md', dest: 'TASK.md' }

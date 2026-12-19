@@ -179,3 +179,22 @@ test('host TypeScript AST skeleton produces exact folded line ranges and filters
   assert.ok(imports.includes('@/lib/supabase/server'));
   assert.ok(imports.every((i) => i.startsWith('./') || i.startsWith('../') || i.startsWith('@/')));
 });
+
+test('init --codex and init --claude install their respective templates cleanly', () => {
+  const codexDir = makeTempWorkspace('smt-codex-');
+  const claudeDir = makeTempWorkspace('smt-claude-');
+  try {
+    runCli(['init', '--codex'], codexDir);
+    assert.equal(fs.existsSync(path.join(codexDir, 'AGENTS.md')), true);
+    assert.equal(fs.existsSync(path.join(codexDir, 'TASK.md')), true);
+    assert.equal(fs.existsSync(path.join(codexDir, 'CLAUDE.md')), false);
+
+    runCli(['init', '--claude'], claudeDir);
+    assert.equal(fs.existsSync(path.join(claudeDir, 'CLAUDE.md')), true);
+    assert.equal(fs.existsSync(path.join(claudeDir, '.claudeignore')), true);
+    assert.equal(fs.existsSync(path.join(claudeDir, 'AGENTS.md')), false);
+  } finally {
+    fs.rmSync(codexDir, { recursive: true, force: true });
+    fs.rmSync(claudeDir, { recursive: true, force: true });
+  }
+});
