@@ -15,6 +15,9 @@ npx save-my-token init          # Install all rules + ignore gates + TASK.md
 npx save-my-token init --agy    # Antigravity IDE / Gemini (.agents/skills + .antigravityignore)
 npx save-my-token init --cursor # Cursor (.cursorrules + .cursorignore)
 npx save-my-token init --claude # Claude Code (CLAUDE.md + .claudeignore)
+
+# Or install the SKILL.md directly via Skills.sh (Vercel skills CLI)
+npx skills add SHELTOK/save-my-token
 ```
 
 ### Hard Ignore Gates, Audit & Structural Skeleton (v1.1.0–v1.3.0)
@@ -47,6 +50,7 @@ npx save-my-token map src/lib/legal-guard/index.ts --skeleton --stdout
 ## Two-Tier Recommended Stack
 
 - **Tier 1 — Lightweight Universal Stack (Default: Teams, Multi-IDE, Subagent Swarms):** Use `save-my-token` alone (`init` + `ignore` + `audit` + `map`). Zero background daemons, zero runtime dependencies, works identically across Cursor, Claude Code, Antigravity, and Codex.
+- **Complementary with Terminal Stdout Compressors (`rtk`, `jfrog/boost`, `lowfat`):** CLI output filters compress *post-command* terminal logs (`pytest`, `npm test`, `git diff`), whereas `save-my-token` prevents *pre-read and session-level* waste (`.ignore` gates, scoped AST `--skeleton`, 2-retry circuit breakers, and `TASK.md` handoffs). They operate at different layers and stack cleanly together.
 - **Tier 2 — Extreme Solo Stack (Antigravity / Claude Code):** Keep `save-my-token` as the behavioral & ignore guardrail layer, and pair it with a local batching MCP accelerator such as [`agy-fast`](https://github.com/INK-Q/agy-fast) to compress multi-turn tool round-trips.
 - **Production Agent Stack (Runtime B2B Data):** Saving tokens during coding is half the story; if your agents also enrich company websites or verify B2B emails at runtime, [`searchanything-mcp`](https://github.com/SHELTOK/searchanything-mcp) returns token-lean JSON instead of raw webpage HTML.
 - **Production Agent Stack (Runtime Compliance Guardrail):** Keep coding-time cost guardrails (`save-my-token`) separate from runtime PII protection—for self-hosted n8n or AI agents handling Singapore/Malaysia identifiers (`NRIC`, `MyKad`, `UEN`), pair with [`nesthing-legal-guard`](https://github.com/nesthing-ai/nesthing-legal-guard) as a local HTTP/MCP guardrail to mask sensitive fields before LLM calls and rehydrate replies locally.
